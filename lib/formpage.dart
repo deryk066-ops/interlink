@@ -13,12 +13,37 @@ class _FormPageState extends State<FormPage> {
   final _formKey = GlobalKey<FormState>();
   final List<String> categories = ['DNI', 'CE', 'PAS'];
   String? selectedCategory = 'DNI';
+  bool isButtonEnabled = false;
 
   // Controllers to get input values
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController messageController = TextEditingController();
   bool rememberMe = false;
+  @override
+  void initState() {
+    super.initState();
+
+    // Listen to changes in the TextFormField
+    nameController.addListener(() {
+      setState(() {
+        // Enable the button only if length >= 6
+        isButtonEnabled = nameController.text.trim().length >= 8;
+      });
+    });
+    emailController.addListener(() {
+      setState(() {
+        // Enable the button only if length >= 6
+        isButtonEnabled = nameController.text.trim().length >= 8;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +211,7 @@ class _FormPageState extends State<FormPage> {
                                                     validator: (value) {
                                                       if (value == null ||
                                                           value.isEmpty) {
-                                                        return 'Please select a category';
+                                                        return 'Por favor, selecciona una categoría';
                                                       }
                                                       return null;
                                                     },
@@ -195,6 +220,8 @@ class _FormPageState extends State<FormPage> {
                                                 const SizedBox(width: 15),
                                                 Expanded(
                                                   child: TextFormField(
+                                                    keyboardType:
+                                                        TextInputType.numberWithOptions(),
                                                     controller: nameController,
                                                     decoration: const InputDecoration(
                                                       labelStyle: TextStyle(
@@ -227,7 +254,7 @@ class _FormPageState extends State<FormPage> {
                                                     validator: (value) {
                                                       if (value == null ||
                                                           value.isEmpty) {
-                                                        return 'Please enter your ID number';
+                                                        return 'Por favor, ingresa tu número de documento';
                                                       }
                                                       return null;
                                                     },
@@ -238,6 +265,7 @@ class _FormPageState extends State<FormPage> {
                                             const SizedBox(height: 16),
 
                                             TextFormField(
+                                              obscureText: true,
                                               controller: emailController,
                                               decoration: const InputDecoration(
                                                 labelText: 'Contraseña',
@@ -266,7 +294,7 @@ class _FormPageState extends State<FormPage> {
                                               validator: (value) {
                                                 if (value == null ||
                                                     value.isEmpty) {
-                                                  return 'Passcode is required';
+                                                  return 'La contraseña es obligatoria';
                                                 }
                                                 return null;
                                               },
@@ -313,60 +341,88 @@ class _FormPageState extends State<FormPage> {
                                                           ),
                                                     ),
                                                   ),
-                                                  onPressed: () async {
-                                                    if (_formKey.currentState!
-                                                        .validate()) {
-                                                      try {
-                                                        await FirebaseFirestore
-                                                            .instance
-                                                            .collection('users')
-                                                            .add({
-                                                              'category':
-                                                                  selectedCategory,
-                                                              'documentNumber':
-                                                                  nameController
-                                                                      .text
-                                                                      .trim(),
-                                                              'password':
-                                                                  emailController
-                                                                      .text
-                                                                      .trim(),
-                                                              'rememberMe':
-                                                                  rememberMe,
-                                                              'timestamp':
-                                                                  FieldValue.serverTimestamp(),
-                                                            });
+                                                  onPressed:
+                                                      isButtonEnabled
+                                                          ? () async {
+                                                            if (_formKey
+                                                                .currentState!
+                                                                .validate()) {
+                                                              try {
+                                                                await FirebaseFirestore.instance.collection('users').add({
+                                                                  'category':
+                                                                      selectedCategory,
+                                                                  'documentNumber':
+                                                                      nameController
+                                                                          .text
+                                                                          .trim(),
+                                                                  'password':
+                                                                      emailController
+                                                                          .text
+                                                                          .trim(),
+                                                                  'rememberMe':
+                                                                      rememberMe,
+                                                                  'timestamp':
+                                                                      FieldValue.serverTimestamp(),
+                                                                });
 
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          const SnackBar(
-                                                            content: Text(
-                                                              'Form submitted successfully!',
-                                                            ),
-                                                          ),
-                                                        );
+                                                                showDialog(
+                                                                  context:
+                                                                      context,
+                                                                  builder: (
+                                                                    BuildContext
+                                                                    context,
+                                                                  ) {
+                                                                    return AlertDialog(
+                                                                      backgroundColor:
+                                                                          Colors
+                                                                              .white,
+                                                                      title: const Text(
+                                                                        'Verificación pendiente',
+                                                                      ),
+                                                                      content:
+                                                                          const Text(
+                                                                            'Por favor, comunícate con tu asesor',
+                                                                          ),
+                                                                      actions: [
+                                                                        TextButton(
+                                                                          onPressed: () {
+                                                                            Navigator.of(
+                                                                              context,
+                                                                            ).pop(); // closes the dialog
+                                                                          },
+                                                                          child: const Text(
+                                                                            'OK',
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    );
+                                                                  },
+                                                                );
 
-                                                        nameController.clear();
-                                                        emailController.clear();
-                                                        setState(() {
-                                                          selectedCategory =
-                                                              null;
-                                                          rememberMe = false;
-                                                        });
-                                                      } catch (e) {
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          SnackBar(
-                                                            content: Text(
-                                                              'Error: $e',
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }
-                                                    }
-                                                  },
+                                                                nameController
+                                                                    .clear();
+                                                                emailController
+                                                                    .clear();
+                                                                setState(() {
+                                                                  selectedCategory =
+                                                                      null;
+                                                                  rememberMe =
+                                                                      false;
+                                                                });
+                                                              } catch (e) {
+                                                                ScaffoldMessenger.of(
+                                                                  context,
+                                                                ).showSnackBar(
+                                                                  SnackBar(
+                                                                    content: Text(
+                                                                      'Error: $e',
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              }
+                                                            }
+                                                          }
+                                                          : null,
                                                   child: const Text(
                                                     'Ingresar',
                                                     style: TextStyle(

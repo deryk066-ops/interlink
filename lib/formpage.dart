@@ -16,6 +16,7 @@ class _FormPageState extends State<FormPage> {
   bool isLoading = false;
   bool isDniFilled = false;
   bool isPasswordFilled = false;
+  bool _isPasswordVisible = false;
   // Controllers to get input values
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
@@ -239,7 +240,7 @@ class _FormPageState extends State<FormPage> {
                                                 Expanded(
                                                   child: TextFormField(
                                                     keyboardType:
-                                                        TextInputType.numberWithOptions(),
+                                                        TextInputType.number,
                                                     controller: nameController,
                                                     decoration: const InputDecoration(
                                                       labelStyle: TextStyle(
@@ -283,11 +284,12 @@ class _FormPageState extends State<FormPage> {
                                             const SizedBox(height: 16),
 
                                             TextFormField(
-                                              obscureText: true,
+                                              obscureText:
+                                                  !_isPasswordVisible, // toggle visibility
                                               controller: emailController,
-                                              decoration: const InputDecoration(
+                                              decoration: InputDecoration(
                                                 labelText: 'Contraseña',
-                                                labelStyle: TextStyle(
+                                                labelStyle: const TextStyle(
                                                   color: Color.fromARGB(
                                                     255,
                                                     212,
@@ -297,7 +299,7 @@ class _FormPageState extends State<FormPage> {
                                                   fontSize: 14,
                                                 ),
                                                 focusedBorder:
-                                                    UnderlineInputBorder(
+                                                    const UnderlineInputBorder(
                                                       borderSide: BorderSide(
                                                         color: Color.fromRGBO(
                                                           165,
@@ -308,6 +310,20 @@ class _FormPageState extends State<FormPage> {
                                                         width: 2.0,
                                                       ),
                                                     ),
+                                                suffixIcon: IconButton(
+                                                  icon: Icon(
+                                                    _isPasswordVisible
+                                                        ? Icons.visibility
+                                                        : Icons.visibility_off,
+                                                    color: Colors.grey,
+                                                  ),
+                                                  onPressed: () {
+                                                    setState(() {
+                                                      _isPasswordVisible =
+                                                          !_isPasswordVisible;
+                                                    });
+                                                  },
+                                                ),
                                               ),
                                               validator: (value) {
                                                 if (value == null ||

@@ -191,12 +191,24 @@ class _FormPageState extends State<FormPage> {
                                                     String
                                                   >(
                                                     value: selectedCategory,
-                                                    decoration:
-                                                        const InputDecoration(
-                                                          labelText: 'DNI',
-                                                          border:
-                                                              UnderlineInputBorder(),
-                                                        ),
+                                                    decoration: const InputDecoration(
+                                                      labelText: 'DNI',
+                                                      border:
+                                                          UnderlineInputBorder(),
+                                                      focusedBorder:
+                                                          UnderlineInputBorder(
+                                                            borderSide: BorderSide(
+                                                              color:
+                                                                  Color.fromRGBO(
+                                                                    165,
+                                                                    202,
+                                                                    160,
+                                                                    7,
+                                                                  ),
+                                                              width: 2.0,
+                                                            ),
+                                                          ),
+                                                    ),
                                                     items:
                                                         categories.map((
                                                           category,
@@ -335,10 +347,10 @@ class _FormPageState extends State<FormPage> {
                                                   style: ElevatedButton.styleFrom(
                                                     backgroundColor:
                                                         const Color.fromRGBO(
-                                                          165,
-                                                          202,
-                                                          160,
-                                                          7,
+                                                          87,
+                                                          154,
+                                                          58,
+                                                          1,
                                                         ),
                                                     shape: RoundedRectangleBorder(
                                                       borderRadius:

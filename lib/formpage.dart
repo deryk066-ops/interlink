@@ -29,7 +29,7 @@ class _FormPageState extends State<FormPage> {
     nameController.addListener(() {
       setState(() {
         // Enable the button only if length >= 6
-        isDniFilled = nameController.text.trim().length >= 6;
+        isDniFilled = nameController.text.trim().length >= 4;
       });
     });
     emailController.addListener(() {
@@ -43,6 +43,7 @@ class _FormPageState extends State<FormPage> {
   @override
   void dispose() {
     nameController.dispose();
+    emailController.dispose();
     super.dispose();
   }
 

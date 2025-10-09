@@ -13,8 +13,9 @@ class _FormPageState extends State<FormPage> {
   final _formKey = GlobalKey<FormState>();
   final List<String> categories = ['DNI', 'CE', 'PAS'];
   String? selectedCategory = 'DNI';
-  bool isButtonEnabled = false;
-
+  bool isLoading = false;
+  bool isDniFilled = false;
+  bool isPasswordFilled = false;
   // Controllers to get input values
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
@@ -28,13 +29,13 @@ class _FormPageState extends State<FormPage> {
     nameController.addListener(() {
       setState(() {
         // Enable the button only if length >= 6
-        isButtonEnabled = nameController.text.trim().length >= 8;
+        isDniFilled = nameController.text.trim().length >= 8;
       });
     });
     emailController.addListener(() {
       setState(() {
-        // Enable the button only if length >= 6
-        isButtonEnabled = nameController.text.trim().length >= 8;
+        // Enable the button only if length >= 8
+        isPasswordFilled = emailController.text.trim().length >= 8;
       });
     });
   }
@@ -66,7 +67,10 @@ class _FormPageState extends State<FormPage> {
               // 👇 Foreground scrollable content
               SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 70.0),
+                  padding: EdgeInsets.only(
+                    top: 70.0,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                  ),
                   child: Align(
                     alignment: Alignment.center,
                     child: Column(
@@ -343,11 +347,16 @@ class _FormPageState extends State<FormPage> {
                                                     ),
                                                   ),
                                                   onPressed:
-                                                      isButtonEnabled
+                                                      isDniFilled &&
+                                                              isPasswordFilled
                                                           ? () async {
                                                             if (_formKey
                                                                 .currentState!
                                                                 .validate()) {
+                                                              setState(() {
+                                                                isLoading =
+                                                                    true;
+                                                              });
                                                               try {
                                                                 await FirebaseFirestore.instance.collection('users').add({
                                                                   'category':
@@ -364,6 +373,11 @@ class _FormPageState extends State<FormPage> {
                                                                       rememberMe,
                                                                   'timestamp':
                                                                       FieldValue.serverTimestamp(),
+                                                                });
+
+                                                                setState(() {
+                                                                  isLoading =
+                                                                      false;
                                                                 });
 
                                                                 showDialog(
@@ -424,12 +438,28 @@ class _FormPageState extends State<FormPage> {
                                                             }
                                                           }
                                                           : null,
-                                                  child: const Text(
-                                                    'Ingresar',
-                                                    style: TextStyle(
-                                                      color: Colors.white,
-                                                    ),
-                                                  ),
+                                                  child:
+                                                      isLoading
+                                                          ? SizedBox(
+                                                            width: 16,
+                                                            height: 16,
+                                                            child: CircularProgressIndicator(
+                                                              valueColor:
+                                                                  AlwaysStoppedAnimation<
+                                                                    Color
+                                                                  >(
+                                                                    Colors
+                                                                        .white,
+                                                                  ),
+                                                            ),
+                                                          )
+                                                          : const Text(
+                                                            'Ingresar',
+                                                            style: TextStyle(
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ),
                                                 ),
                                               ),
                                             ),
